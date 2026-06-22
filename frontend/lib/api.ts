@@ -111,3 +111,20 @@ export async function markNotificationRead(id: number) {
     if (!res.ok) throw new Error(await res.text());
     return res.json();
 }
+
+export async function generateStudentPlan(data: {
+    name: string;
+    goal: string;
+    level: string;
+    daily_minutes: number;
+    target_role: string;
+    technique: string;
+}) {
+    const res = await fetch(`${BASE}/api/student/generate-plan`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error(await res.text());
+    return res.json();
+}

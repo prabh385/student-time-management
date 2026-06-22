@@ -191,6 +191,14 @@ class ReplyWebhookRequest(BaseModel):
     thread_id: Optional[str] = ""
     received_at: Optional[str] = None
 
+class StudentPlanRequest(BaseModel):
+    name: str = ""
+    goal: str
+    level: str
+    daily_minutes: int
+    target_role: str = ""
+    technique: str = "AI Recommended"
+
 
 # ── Groq Helper ───────────────────────────────────────────────────
 
@@ -1213,6 +1221,90 @@ Return JSON with exactly these keys:
 
 
 # ── Send Email via Gmail SMTP ─────────────────────────────────────
+
+@app.post("/api/student/generate-plan")
+def generate_student_plan(req: StudentPlanRequest):
+    if not GROQ_API_KEY:
+        raise HTTPException(status_code=500, detail="GROQ_API_KEY missing in .env")
+
+    safe_minutes = max(30, min(int(req.daily_minutes or 90), 240))
+    try:
+        data = groq_json(f"""
+You are an expert student productivity coach.
+Create a personalized 7-day career time-management plan.
+
+Student:
+- Name: {req.name or "Student"}
+- Main goal: {req.goal}
+- Current level: {req.level}
+- Daily available minutes: {safe_minutes}
+- Target role: {req.target_role or "target role"}
+- Preferred time-management technique: {req.technique or "AI Recommended"}
+
+Plan style:
+- If the preferred technique is Pomodoro, create short focus-cycle tasks, usually 25-50 minutes each.
+- If the preferred technique is Time Blocking, create clear blocks that fit the daily available minutes.
+- If the preferred technique is Eat That Frog, make each day start with the hardest/highest-impact task.
+- If the preferred technique is Eisenhower Matrix, strongly classify work by urgency and importance.
+- If the preferred technique is AI Recommended, choose the best mix for the student.
+- Every task must still include one Eisenhower Matrix value: Do First, Schedule, Delegate, Eliminate.
+
+Return ONLY valid JSON with exactly this shape:
+{{
+  "tasks": [
+    {{
+      "day": 1,
+      "title": "task title",
+      "category": "Academic",
+      "matrix": "Do First",
+      "minutes": 45
+    }}
+  ]
+}}
+
+Rules:
+- Generate exactly 7 days.
+- Generate 3 tasks per day.
+- day must be an integer from 1 to 7.
+- category must be one of: Academic, Job Application, Resume, Skill Development, Interview Preparation.
+- matrix must be one of: Do First, Schedule, Delegate, Eliminate.
+- minutes must be an integer from 15 to 120.
+- Total minutes for each day must be less than or equal to {safe_minutes}.
+- Make tasks specific to the student's goal, level, and target role.
+- Avoid vague tasks like "study more".
+""", temperature=0.45)
+    except json.JSONDecodeError as e:
+        raise HTTPException(status_code=500, detail=f"Student plan JSON parse error: {str(e)}")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Student plan generation error: {str(e)}")
+
+    raw_tasks = data.get("tasks", [])
+    if not isinstance(raw_tasks, list):
+        raise HTTPException(status_code=500, detail="Student plan response missing tasks array")
+
+    allowed_categories = {"Academic", "Job Application", "Resume", "Skill Development", "Interview Preparation"}
+    allowed_matrix = {"Do First", "Schedule", "Delegate", "Eliminate"}
+    tasks = []
+    for index, task in enumerate(raw_tasks[:21]):
+        day = max(1, min(int(task.get("day", (index // 3) + 1)), 7))
+        category = task.get("category", "Skill Development")
+        matrix = task.get("matrix", "Schedule")
+        tasks.append({
+            "id": f"groq-{day}-{index}",
+            "day": day,
+            "title": str(task.get("title", "Complete focused career practice")).strip(),
+            "category": category if category in allowed_categories else "Skill Development",
+            "matrix": matrix if matrix in allowed_matrix else "Schedule",
+            "minutes": max(15, min(int(task.get("minutes", 25)), 120)),
+            "completed": False,
+            "source": "groq",
+        })
+
+    if len(tasks) < 21:
+        raise HTTPException(status_code=500, detail="Student plan response did not include enough tasks")
+
+    return {"tasks": tasks}
+
 
 @app.post("/api/send")
 def send_email(req: SendRequest):

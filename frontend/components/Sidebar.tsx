@@ -5,21 +5,22 @@ import { useState } from "react";
 import {
   LayoutDashboard, Send, Megaphone, FileText, Users,
   List, ScrollText, BarChart2, Sparkles, ChevronLeft,
-  ChevronRight, Zap, Flame,
+  ChevronRight, Zap, Flame, Clock3,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const NAV = [
-  { href: "/dashboard",   label: "Dashboard",  icon: LayoutDashboard, accent: "#D8D8D8" },
-  { href: "/",            label: "Send Mail",   icon: Send,            accent: "#D8D8D8" },
-  { href: "/streak",      label: "Streak",      icon: Flame,           accent: "#D8D8D8" },
-  { href: "/campaigns",   label: "Campaigns",   icon: Megaphone,       accent: "#D8D8D8" },
-  { href: "/templates",   label: "Templates",   icon: FileText,        accent: "#D8D8D8" },
-  { href: "/contacts",    label: "Contacts",    icon: Users,           accent: "#D8D8D8" },
-  { href: "/lists",       label: "Lists",       icon: List,            accent: "#D8D8D8" },
-  { href: "/tracker",     label: "Mail Logs",   icon: ScrollText,      accent: "#D8D8D8" },
-  { href: "/reports",     label: "Reports",     icon: BarChart2,       accent: "#D8D8D8" },
-  { href: "/insights",    label: "Insights",    icon: Sparkles,        accent: "#D8D8D8" },
+  { href: "/dashboard",               label: "Dashboard",       icon: LayoutDashboard, accent: "#D8D8D8" },
+  { href: "/student-time-management", label: "Time Management", icon: Clock3,          accent: "#D8D8D8" },
+  { href: "/",                        label: "Send Mail",       icon: Send,            accent: "#D8D8D8" },
+  { href: "/streak",                  label: "Streak",          icon: Flame,           accent: "#D8D8D8" },
+  { href: "/campaigns",               label: "Campaigns",       icon: Megaphone,       accent: "#D8D8D8" },
+  { href: "/templates",               label: "Templates",       icon: FileText,        accent: "#D8D8D8" },
+  { href: "/contacts",                label: "Contacts",        icon: Users,           accent: "#D8D8D8" },
+  { href: "/lists",                   label: "Lists",           icon: List,            accent: "#D8D8D8" },
+  { href: "/tracker",                 label: "Mail Logs",       icon: ScrollText,      accent: "#D8D8D8" },
+  { href: "/reports",                 label: "Reports",         icon: BarChart2,       accent: "#D8D8D8" },
+  { href: "/insights",                label: "Insights",        icon: Sparkles,        accent: "#D8D8D8" },
 ];
 
 export default function Sidebar() {
